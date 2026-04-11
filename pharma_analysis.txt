@@ -1,0 +1,97 @@
+CREATE DATABASE KH1;
+USE KH1;
+CREATE TABLE pharma_sales (
+    Date DATE,
+    M01AB FLOAT,
+    M01AE FLOAT,
+    N02BA FLOAT,
+    N02BE FLOAT,
+    N05B FLOAT,
+    N05C FLOAT,
+    R03 FLOAT,
+    R06 FLOAT,
+    Year INT,
+    Month INT,
+    Hour INT,
+    Weekday_Name VARCHAR(20) 
+);
+LOAD DATA INFILE 'C:/ProgramData/MySQL/MySQL Server 8.0/Uploads/pharma_Analysis.csv'
+INTO TABLE pharma_sales
+FIELDS TERMINATED BY ','
+OPTIONALLY ENCLOSED BY '"'
+LINES TERMINATED BY '\r\n'
+IGNORE 1 ROWS
+(@datum, M01AB, M01AE, N02BA, N02BE, N05B, N05C, R03, R06, Year, Month, Hour, Weekday_Name)
+SET Date = STR_TO_DATE(@date, '%m/%d/%Y');
+SELECT COUNT(*) FROM pharma_sales;
+SELECT * FROM pharma_sales LIMIT 10;
+SELECT 
+    SUM(M01AB) AS AntiInflammatory,
+    SUM(M01AE) AS NSAIDs,
+    SUM(N02BA) AS Analgesics,
+    SUM(N02BE) AS Paracetamol,
+    SUM(N05B) AS Anxiolytics,
+    SUM(N05C) AS Sedatives,
+    SUM(R03) AS Respiratory,
+    SUM(R06) AS Antihistamines
+FROM pharma_sales;
+SELECT 'M01AB' AS Drug, SUM(M01AB) FROM pharma_sales
+UNION
+SELECT 'M01AE', SUM(M01AE) FROM pharma_sales
+UNION
+SELECT 'N02BA', SUM(N02BA) FROM pharma_sales
+UNION
+SELECT 'N02BE', SUM(N02BE) FROM pharma_sales
+UNION
+SELECT 'N05B', SUM(N05B) FROM pharma_sales
+UNION
+SELECT 'N05C', SUM(N05C) FROM pharma_sales
+UNION
+SELECT 'R03', SUM(R03) FROM pharma_sales
+UNION
+SELECT 'R06', SUM(R06) FROM pharma_sales
+ORDER BY 2 DESC;
+SELECT 
+    Year,
+    Month,
+    SUM(N02BE) AS Paracetamol
+FROM pharma_sales
+GROUP BY Year, Month
+ORDER BY Year, Month;
+SELECT 
+    Month,
+    AVG(R03) AS Respiratory,
+    AVG(R06) AS Allergy
+FROM pharma_sales
+GROUP BY Month
+ORDER BY Month;
+SELECT 
+    Month,
+    AVG(R03) AS Respiratory,
+    AVG(R06) AS Allergy
+FROM pharma_sales
+GROUP BY Month
+ORDER BY Month;
+SELECT 
+    Year,
+    SUM(N02BA) AS Analgesics,
+    SUM(N02BE) AS Paracetamol
+FROM pharma_sales
+GROUP BY Year;
+SELECT 
+    datum,
+    (M01AB + M01AE + N02BA + N02BE + N05B + N05C + R03 + R06) AS Total_Sales
+FROM pharma_sales
+ORDER BY Total_Sales DESC
+LIMIT 10;
+SELECT 
+    Year,
+    SUM(N02BE) AS Total_Paracetamol
+FROM pharma_sales
+GROUP BY Year;
+SELECT 
+    Month,
+    SUM(N05B + N05C) AS Mental_Health_Drugs
+FROM pharma_sales
+GROUP BY Month
+ORDER BY Month;
